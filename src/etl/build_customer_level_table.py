@@ -40,7 +40,12 @@ location = pd.DataFrame({
 })
 
 # Recency: time since the customer’s most recent purchase
-recency = (pd.to_datetime('today') - orders.groupby('customer_id')['order_purchase_timestamp'].max()).reset_index().rename(columns={'order_purchase_timestamp': 'recency'})
+recency = (
+    (pd.to_datetime('today') - orders.groupby('customer_id')['order_purchase_timestamp'].max())
+    .dt.days
+    .reset_index()
+    .rename(columns={'order_purchase_timestamp': 'recency'})
+    )
 
 # Frequency: number of completed purchases
 frequency = (orders.groupby('customer_id')['order_id'].count()).reset_index().rename(columns={'order_id': 'frequency'})
