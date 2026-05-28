@@ -1,0 +1,74 @@
+##########################################
+# The customer dataset conversation config
+##########################################
+
+# for few shot, e.g., "EleutherAI/gpt-neo-2.7B"
+ExplainBot.parsing_model_name = "EleutherAI/gpt-neo-2.7B"
+
+# Set skip_prompts to true for quicker startup for finetuned models
+# make sure to set to false using few-shot models
+ExplainBot.skip_prompts = False
+
+# t5 configuration file
+ExplainBot.t5_config = "/Users/evastahovskaa/llm_xai/LLM-based-Explanations/src/TalkToModel-main/parsing/t5/gin_configs/t5-large.gin"
+
+# User provided prediction model file path
+ExplainBot.model_file_path = "/Users/evastahovskaa/llm_xai/LLM-based-Explanations/src/TalkToModel-main/data/gmm_model.pkl"
+
+# Seed
+ExplainBot.seed = 0
+
+# The dataset to run the conversation on
+ExplainBot.dataset_file_path = "/Users/evastahovskaa/llm_xai/LLM-based-Explanations/src/TalkToModel-main/data/dataset_customer.csv"
+
+# The background dataset for the conversation
+ExplainBot.background_dataset_file_path = "/Users/evastahovskaa/llm_xai/LLM-based-Explanations/src/TalkToModel-main/data/background_customer.csv"
+ExplainBot.name = "customer_segmentation"
+
+# Dataset feature information
+ExplainBot.dataset_index_column = 0
+ExplainBot.target_variable_name = "y"
+ExplainBot.categorical_features = None
+ExplainBot.numerical_features = None
+ExplainBot.remove_underscores = True
+
+# Few-shot settings
+ExplainBot.prompt_metric = "cosine"
+ExplainBot.prompt_ordering = "ascending"
+
+# Prompt params
+Prompts.prompt_cache_size = 1_000_000
+Prompts.prompt_cache_location = "/Users/evastahovskaa/llm_xai/LLM-based-Explanations/src/TalkToModel-main/cache/customer-prompts.pkl"
+Prompts.max_values_per_feature = 2
+Prompts.sentence_transformer_model_name = "all-mpnet-base-v2"
+Prompts.prompt_folder = "/Users/evastahovskaa/llm_xai/LLM-based-Explanations/src/TalkToModel-main/explain/prompts"
+Prompts.num_per_knn_prompt_template = 1
+Prompts.num_prompt_template = 7
+
+# Explanation Params
+Explanation.max_cache_size = 1_000_000
+
+# MegaExplainer Params
+MegaExplainer.cache_location = "/Users/evastahovskaa/llm_xai/LLM-based-Explanations/src/TalkToModel-main/cache/customer-explainer.pkl"
+MegaExplainer.use_selection = False
+
+# Tabular Dice Params
+TabularDice.cache_location = "/Users/evastahovskaa/llm_xai/LLM-based-Explanations/src/TalkToModel-main/cache/customer-dice-tabular.pkl"
+
+# Conversation params
+Conversation.class_names = {0: "cluster 0", 1: "cluster 1", 2: "cluster 2", 3: "cluster 3", 4: "cluster 4"}
+
+# Dataset description
+DatasetDescription.dataset_objective = "predict which segment a customer belongs to"
+DatasetDescription.dataset_description = "customer segmentation"
+DatasetDescription.model_description = "gaussian mixture model"
+
+# Feature definitions
+ExplainBot.feature_definitions = {
+    "recency": "Number of days since the customer's last purchase",
+    "monetary": "Total monetary value of the customer's purchases",
+    "product_categories_distribution": "Number of different product categories purchased by the customer",
+    "bought_items_number": "Total number of items bought by the customer",
+    "avg_basket_value": "Average value of the customer's shopping basket",
+    "avg_review_score": "Average review score given by the customer"
+}
