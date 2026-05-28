@@ -73,6 +73,7 @@ plt.xlabel('PCA Component 1')
 plt.ylabel('PCA Component 2')
 plt.title('Customer Segments Visualized with PCA (GMM Clusters)')
 plt.colorbar(scatter, label='Cluster')
+print(pca.explained_variance_ratio_)
 plt.show()
 
 
