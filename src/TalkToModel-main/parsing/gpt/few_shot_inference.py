@@ -23,10 +23,19 @@ def get_few_shot_predict_f(model: str, device: str = "cpu", use_guided_decoding:
         model: the name of the gpt series model for few shot prediction
     """
 
+    #tokenizer = AutoTokenizer.from_pretrained(model)
+    #model = AutoModelForCausalLM.from_pretrained(model)
+    #model = model.to(device)
+    #model.config.pad_token_id = model.config.eos_token_id
+
     tokenizer = AutoTokenizer.from_pretrained(model)
+
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token = tokenizer.eos_token
+
     model = AutoModelForCausalLM.from_pretrained(model)
     model = model.to(device)
-    model.config.pad_token_id = model.config.eos_token_id
+    model.config.pad_token_id = tokenizer.pad_token_id
 
     def predict_f(text: str, grammar: str):
         """The function to get guided decoding."""
@@ -36,14 +45,24 @@ def get_few_shot_predict_f(model: str, device: str = "cpu", use_guided_decoding:
         if use_guided_decoding:
             parser = GuidedParser(grammar, tokenizer, model="gpt")
             guided_preprocessor = GuidedDecodingLogitsProcessor(parser, input_ids.shape[1])
-            generation = model.greedy_search(input_ids,
-                                             logits_processor=guided_preprocessor,
-                                             eos_token_id=parser.eos_token)
+            #generation = model.greedy_search(input_ids,
+                                             #logits_processor=guided_preprocessor,
+                                             #eos_token_id=parser.eos_token)
+            generation = model.greedy_search(
+                input_ids,
+                logits_processor=guided_preprocessor,
+                eos_token_id=parser.eos_token,
+                pad_token_id=tokenizer.pad_token_id
+            )                                 
         else:
             stopping_criteria = MaxLengthCriteria(max_length=200)
-            generation = model.greedy_search(input_ids,
-                                             stopping_criteria=stopping_criteria)
-
+            #generation = model.greedy_search(input_ids,
+                                             #stopping_criteria=stopping_criteria)
+            generation = model.greedy_search(
+                input_ids,
+                stopping_criteria=stopping_criteria,
+                pad_token_id=tokenizer.pad_token_id
+            )
         decoded_generation = tokenizer.decode(generation[0])
         return {"generation": decoded_generation}
 
